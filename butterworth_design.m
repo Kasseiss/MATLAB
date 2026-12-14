@@ -1,0 +1,23 @@
+% Reproducible analog Butterworth example. Frequencies in rad/s.
+assert(exist('OCTAVE_VERSION','builtin')==0,'MATLAB required');
+disp(version); disp(ver('signal'));
+wp=20; ws=30; Ap=2; As=10;
+[n,Wn]=buttord(wp,ws,Ap,As,'s');
+Wc=wp/(10^(Ap/10)-1)^(1/(2*n));
+[b,a]=butter(n,Wc,'s');
+att=-20*log10(abs(freqs(b,a,[wp ws])));
+assert(n==4 && att(1)<=Ap+1e-9 && att(2)>=As && all(real(roots(a))<0));
+fprintf('Order=%d, cutoff=%.9f rad/s, attenuation at 20 and 30 rad/s=%.6f, %.6f dB\n',n,Wc,att);
+w=unique([linspace(0,60,1201),wp,ws,Wc]);
+f=figure('Visible','off','Color','w','Position',[100 100 850 460]);
+plot(w,20*log10(abs(freqs(b,a,w))),'b','LineWidth',1.8); hold on; grid on;
+plot([0 wp],[-Ap -Ap],'g--'); plot([ws 60],[-As -As],'r--');
+plot([wp ws],-att,'bo','MarkerFaceColor','b');
+text(19,-4,'20 rad/s: -2.00 dB','HorizontalAlignment','right');
+text(31,-11,'30 rad/s: -12.04 dB');
+xlim([0 60]); ylim([-37 2]);
+xlabel('Angular frequency (rad/s)'); ylabel('Magnitude (dB)');
+title('Fourth-order analog Butterworth low-pass filter');
+print(f,'butterworth_response_matlab.png','-dpng','-r160');
+assert(isfile('butterworth_response_matlab.png'));
+close(f);
