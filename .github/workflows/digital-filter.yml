@@ -1,0 +1,28 @@
+name: Run digital low-pass examples in MATLAB
+on:
+  push:
+    branches: [main]
+    paths:
+      - digital_filter_lab.m
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matlab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026b
+          products: Signal_Processing_Toolbox
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: M=digital_filter_lab('results',20,true); assert(isequal(M(:,1),[16;4;3])); assert(isfile('results/digital_filter_matlab.png')); assert(isfile('results/digital_filter_matlab.pdf')); assert(isfile('results/digital_filter_matlab.fig'))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digital-filter-matlab
+          path: results/
+          if-no-files-found: error
+          retention-days: 3
