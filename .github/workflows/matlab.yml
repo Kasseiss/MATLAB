@@ -1,0 +1,29 @@
+name: Run analog-filter example in MATLAB
+on:
+  push:
+    branches: [main]
+    paths:
+      - butterworth_design.m
+      - .github/workflows/matlab.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matlab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026b
+          products: Signal_Processing_Toolbox
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: assert(~isfile('butterworth_response_matlab.png')); butterworth_design; assert(isfile('butterworth_response_matlab.png'))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matlab-filter-response
+          path: butterworth_response_matlab.png
+          if-no-files-found: error
+          retention-days: 3
